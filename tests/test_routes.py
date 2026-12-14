@@ -12,12 +12,14 @@ from tests.factories import AccountFactory
 from service.common import status
 from service.models import db, Account, init_db
 from service.routes import app
+from service import talisman
 
 DATABASE_URI = os.getenv(
     "DATABASE_URI", "postgresql://postgres:postgres@localhost:5432/postgres"
 )
 
 BASE_URL = "/accounts"
+HTTPS_ENVIRON = {"wsgi.url_scheme": "https"}
 
 
 ######################################################################
@@ -31,6 +33,7 @@ class TestAccountService(TestCase):
         """Run once before all tests"""
         app.config["TESTING"] = True
         app.config["DEBUG"] = False
+        talisman.force_https = False
         app.config["SQLALCHEMY_DATABASE_URI"] = DATABASE_URI
         app.logger.setLevel(logging.CRITICAL)
         init_db(app)
@@ -72,6 +75,32 @@ class TestAccountService(TestCase):
     ######################################################################
     #  A C C O U N T   T E S T   C A S E S
     ######################################################################
+
+    def test_security_headers(self):
+        """It should return the required security headers"""
+        response = self.client.get("/", environ_overrides=HTTPS_ENVIRON)
+
+        self.assertEqual(response.headers.get("X-Frame-Options"), "SAMEORIGIN")
+        self.assertEqual(response.headers.get("X-Content-Type-Options"), "nosniff")
+        self.assertEqual(
+            response.headers.get("Content-Security-Policy"),
+            "default-src 'self'; object-src 'none'"
+        )
+        self.assertEqual(
+            response.headers.get("Referrer-Policy"),
+            "strict-origin-when-cross-origin"
+        )
+
+    def test_cors_headers(self):
+        """It should allow cross-origin requests"""
+        response = self.client.get(
+            "/",
+            headers={"Origin": "http://example.com"},
+            environ_overrides=HTTPS_ENVIRON
+        )
+        self.assertEqual(
+            response.headers.get("Access-Control-Allow-Origin"), "*"
+        )
 
     def test_index(self):
         """It should get 200_OK from the Home Page"""
