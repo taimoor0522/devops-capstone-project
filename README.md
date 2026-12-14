@@ -122,6 +122,22 @@ Please only use these commands for working stand-alone on your own computer with
 
 You can now perform Tekton development locally, just like in the Cloud IDE lab environment.
 
+# devops-capstone-project
+
+## Project Description
+
+The DevOps Capstone Project focuses on developing a Customer Accounts Microservice for an e-commerce application.
+
+The service provides REST API functionality to create, read, update, delete, and list customer accounts. Each account stores basic customer information, including names and addresses.
+
+## Project Objectives
+
+- Develop REST APIs for customer account management.
+- Implement automated testing and code quality checks.
+- Containerize the microservice using Docker.
+- Deploy the application to Kubernetes.
+- Apply Agile planning and DevOps practices throughout development.
+
 ## Author
 
 [John Rofrano](https://www.coursera.org/instructor/johnrofrano), Senior Technical Staff Member, DevOps Champion, @ IBM Research, and Instructor @ Coursera
