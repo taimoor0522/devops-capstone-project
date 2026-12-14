@@ -182,7 +182,6 @@ class TestAccountService(TestCase):
             json={"name": "Updated Name"}
         )
 
-
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
     def test_delete_account(self):
